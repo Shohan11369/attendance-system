@@ -1,41 +1,42 @@
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+
 import AttendanceScanner from "./components/AttendanceScanner";
-import AdminDashboard from "./components/AdminDashboard";
 import EmployeeRegistration from "./components/EmployeeRegistration";
+import AdminDashboard from "./components/AdminDashboard";
+import ProtectedAdmin from "./components/ProtectedAdmin";
+
+import AdminLogin from "./pages/AdminLogin";
+import AdminLayout from "./pages/admin/AdminLayout";
 
 function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
-        {/* Navigation */}
-        <nav className="bg-white shadow-sm border-b px-6 py-4 flex justify-between items-center">
-          <h1 className="text-xl font-bold text-indigo-600">SmartAttend AI</h1>
-          <div className="space-x-4">
-            <Link
-              Component={Link}
-              to="/"
-              className="hover:text-indigo-600 font-medium"
-            >
-              Scanner
-            </Link>
-            <Link
-              Component={Link}
-              to="/admin"
-              className="hover:text-indigo-600 font-medium"
-            >
-              Dashboard
-            </Link>
-          </div>
-        </nav>
+      <Routes>
+        {/* 🔓 Public */}
+        <Route path="/" element={<AttendanceScanner />} />
 
-        <main className="container mx-auto p-6">
-          <Routes>
-            <Route path="/" element={<AttendanceScanner />} />
-            <Route path="/admin" element={<AdminDashboard />} />
-            <Route path="/register" element={<EmployeeRegistration />} />
-          </Routes>
-        </main>
-      </div>
+        {/* 🔐 Admin Login */}
+        <Route path="/admin-login" element={<AdminLogin />} />
+
+        {/* 🔐 Admin Area (Layout + Protected) */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedAdmin>
+              <AdminLayout />
+            </ProtectedAdmin>
+          }
+        >
+          {/* /admin */}
+          <Route index element={<AdminDashboard />} />
+
+          {/* /admin/dashboard */}
+          <Route path="dashboard" element={<AdminDashboard />} />
+
+          {/* /admin/register */}
+          <Route path="register" element={<EmployeeRegistration />} />
+        </Route>
+      </Routes>
     </Router>
   );
 }
